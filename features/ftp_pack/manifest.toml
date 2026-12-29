@@ -2,4 +2,4 @@
 entry = "pack.py"
 class = "FtpPack"
 version = "1.2.5"
-gdMinVersion = "4.6.2"
+gdMinVersion = "1.0.0"
