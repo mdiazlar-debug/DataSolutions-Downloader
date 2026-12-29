@@ -16,7 +16,7 @@ from app.signal import Signal
 from loguru import logger
 
 from app.checksum import parseChecksum, toChecksum
-from app.config.constants import VERSION
+from app.config.constants import APP_NAME, VERSION
 from app.config.paths import APP_DATA_DIR, APP_DIR, EXECUTABLE_DIR, FEATURES_DIR
 from app.platform.android import IS_ANDROID
 from app.platform.arch import BUILD_ARCH, MACHINE_ARCH
@@ -146,7 +146,7 @@ class UpdateService:
         appInfo = self._infos.get("app")
         if appInfo is not None and appInfo.state in (UpdateState.CHECKING, UpdateState.DOWNLOADING):
             return
-        self._emit("app", UpdateState.CHECKING, label=f"Ghost Downloader {VERSION}", error=None)
+        self._emit("app", UpdateState.CHECKING, label=f"{APP_NAME} {VERSION}", error=None)
 
         data = await self._fetchVersions()
         if data is None:
@@ -166,12 +166,12 @@ class UpdateService:
             if apkPath and apkPath.is_file():
                 if await toChecksum(apkPath, "sha256", lambda _: None) == parseChecksum(full["sha256"]):
                     self._emit("app", UpdateState.READY,
-                               label=f"Ghost Downloader {latestVersion}",
+                               label=f"{APP_NAME} {latestVersion}",
                                latestVersion=latestVersion, progress=100)
                     return
                 apkPath.unlink(missing_ok=True)
             self._emit("app", UpdateState.AVAILABLE,
-                       label=f"Ghost Downloader {latestVersion}",
+                       label=f"{APP_NAME} {latestVersion}",
                        latestVersion=latestVersion)
         else:
             if IS_ANDROID:

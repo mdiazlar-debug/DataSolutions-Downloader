@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 from loguru import logger
 
-from app.config.constants import DESKTOP_ID
+from app.config.constants import APP_NAME, DESKTOP_ID
 from app.config.paths import EXECUTABLE_DIR, EXECUTABLE_PATH
 from app.platform.url_scheme import URL_SCHEME
 
@@ -106,7 +106,7 @@ def _registerUrlSchemeWindows(scheme: str) -> None:
     regRoot = rf"Software\Classes\{scheme}"
     command = f'"{EXECUTABLE_PATH}" "%1"'
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, regRoot) as key:
-        winreg.SetValueEx(key, "", 0, winreg.REG_SZ, f"Ghost Downloader URL ({scheme})")
+        winreg.SetValueEx(key, "", 0, winreg.REG_SZ, f"{APP_NAME} URL ({scheme})")
         winreg.SetValueEx(key, "URL Protocol", 0, winreg.REG_SZ, "")
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, rf"{regRoot}\shell\open\command") as key:
         winreg.SetValueEx(key, "", 0, winreg.REG_SZ, command)
@@ -181,10 +181,10 @@ def saveMimeTypes(mimes: set[str]) -> None:
     desktopText = (
         "[Desktop Entry]\n"
         "Type=Application\n"
-        "Name=Ghost Downloader\n"
+        f"Name={APP_NAME}\n"
         "Comment=The only downloader you need\n"
         f'Exec="{EXECUTABLE_PATH}" %U\n'
-        "Icon=ghost-downloader\n"
+        "Icon=datasolutions-downloader\n"
         "NoDisplay=true\n"
         "Terminal=false\n"
         f"MimeType={';'.join(sorted(mimes))};\n"

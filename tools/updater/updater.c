@@ -453,8 +453,8 @@ static void installUninstaller(const wchar_t *appDir, const wchar_t *newDir) {
 
 static void setUninstallVersion(const wchar_t *appDir, const wchar_t *version) {
     static const wchar_t subkey[] =
-        L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{C7E5C3F5-8579-4C76-BC5F-2D18D82FD9B8}_is1";
-    static const wchar_t displayName[] = L"Ghost Downloader";
+        L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{9D4A6B12-7E31-4F8C-A215-5C8F1E3B9A47}_is1";
+    static const wchar_t displayName[] = L"DataSolutions Downloader";
     HKEY roots[] = { HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE };
 
     wchar_t longApp[PATH_BUF];

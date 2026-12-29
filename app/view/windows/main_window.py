@@ -19,7 +19,7 @@ from qfluentwidgets.common.style_sheet import updateStyleSheet
 from qfluentwidgets.components.dialog_box.mask_dialog_base import MaskDialogBase
 
 from app.config.cfg import CloseMode, cfg
-from app.config.constants import DONATE_URL, FEEDBACK_URL
+from app.config.constants import APP_NAME, DONATE_URL, FEEDBACK_URL
 from app.config.paths import APP_DATA_DIR
 from app.platform.desktop import raiseWindow, revealInFolder
 from app.services.task_draft import TaskDraft
@@ -158,7 +158,7 @@ class MainWindow(MSFluentWindow):
 
     def _initWidget(self) -> None:
         self.setWindowIcon(QIcon(":/image/logo.png"))
-        self.setWindowTitle("Ghost Downloader")
+        self.setWindowTitle(APP_NAME)
         self.setMinimumSize(960, 540)
         if sys.platform == "darwin" and cfg.backgroundEffect.value != "None":
             self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
@@ -182,7 +182,6 @@ class MainWindow(MSFluentWindow):
             routeKey="addTaskButton", icon=FluentIcon.ADD, text=self.tr("新建任务"),
             selectable=False, onClick=lambda: self.addUrls([]), position=NavigationItemPosition.TOP,
         )
-        self._updateMarketNav(cfg.showMarketInNav.value)
         self.navigationInterface.addItem(
             routeKey="SettingPage", icon=FluentIcon.SETTING, text=self.tr("设置"),
             onClick=self.showSettings, position=NavigationItemPosition.BOTTOM,
@@ -190,16 +189,7 @@ class MainWindow(MSFluentWindow):
         self.showTasks()
 
     def setupPacks(self) -> None:
-        for PageClass in self._featureService.pages():
-            routeKey = PageClass.__name__
-            self.navigationInterface.addItem(
-                routeKey=routeKey, icon=PageClass.icon,
-                text=QCoreApplication.translate("PackPage", PageClass.title),
-                onClick=lambda _=False, cls=PageClass, key=routeKey: self._showPage(
-                    key, lambda: self._featureService.createPage(cls, parent=self),
-                ),
-                position=NavigationItemPosition.TOP,
-            )
+        return
 
     def showTasks(self) -> None:
         self._showPage("TaskPage", lambda: TaskPage(
@@ -364,7 +354,6 @@ class MainWindow(MSFluentWindow):
         if self._marketService is not None:
             self._marketService.catalogChanged.connect(self._refreshMarketBadge, owner=self)
             self._marketService.pendingChanged.connect(self._refreshMarketBadge, owner=self)
-            cfg.showMarketInNav.valueChanged.connect(self._updateMarketNav)
             cfg.disabledPacks.valueChanged.connect(self._refreshMarketBadge)
 
         if sys.platform == "win32":
@@ -416,7 +405,7 @@ class MainWindow(MSFluentWindow):
 
     def onPairRequested(self, request: PairRequest) -> None:
         content = self.tr(
-            "浏览器扩展正在请求连接到 Ghost Downloader。\n\n"
+            "浏览器扩展正在请求连接到 DataSolutions Downloader。\n\n"
             "来源: {0}\n扩展版本: {1}\n\n"
             "仅在你刚刚点击扩展里的\"自动配对\"时允许。"
         ).format(request.peerAddress, request.extensionVersion or self.tr("未知"))

@@ -75,13 +75,15 @@ class HuggingFaceMirrorSiteCard(SettingCard):
         self.refreshButton.clicked.connect(self.refreshLatencies)
 
     def _refreshLatencyLabels(self) -> None:
+        timeoutText = self.tr("超时")
+        customText = self.tr("自定义")
         for i, site in enumerate(MIRROR_SITES):
             displayName = urlparse(site).netloc or site.rstrip("/")
             latency = self._latencies.get(site)
             if latency is None:
                 label = displayName
             elif latency < 0:
-                label = f"{displayName} ({self.tr('超时')})"
+                label = f"{displayName} ({timeoutText})"
             else:
                 label = f"{displayName} ({latency} ms)"
             self.comboBox.setItemText(i, label)
@@ -89,11 +91,11 @@ class HuggingFaceMirrorSiteCard(SettingCard):
         customSite = huggingFaceConfig.customSite.value
         customLatency = self._latencies.get(customSite) if customSite else None
         if customLatency is None:
-            customLabel = self.tr("自定义")
+            customLabel = customText
         elif customLatency < 0:
-            customLabel = f"{self.tr('自定义')} ({self.tr('超时')})"
+            customLabel = f"{customText} ({timeoutText})"
         else:
-            customLabel = f"{self.tr('自定义')} ({customLatency} ms)"
+            customLabel = f"{customText} ({customLatency} ms)"
         self.comboBox.setItemText(len(MIRROR_SITES), customLabel)
 
     def _onCurrentIndexChanged(self, index: int) -> None:

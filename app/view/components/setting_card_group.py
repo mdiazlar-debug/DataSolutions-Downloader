@@ -350,7 +350,7 @@ def restoreGroupOrder(layout: QVBoxLayout, tailKey: str = "about") -> None:
         g.updateArrows()
 
 
-NAV_WIDTH = 164
+NAV_WIDTH = 200
 
 
 class SettingGroupNav(ListWidget):

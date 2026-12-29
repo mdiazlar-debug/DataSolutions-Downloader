@@ -575,7 +575,7 @@ class MarketService:
         if packId in self._officialIds:
             raise TaskError("功能包 ID 与官方功能包冲突：{packId}", packId=packId)
         if gdMinVersion and APP_VERSION < parseVersion(gdMinVersion):
-            raise TaskError("功能包需要 Ghost Downloader ≥ {version}", version=gdMinVersion)
+            raise TaskError("功能包需要 DataSolutions Downloader ≥ {version}", version=gdMinVersion)
         if not dependencies:
             return
 

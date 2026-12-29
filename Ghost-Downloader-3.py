@@ -50,7 +50,7 @@ def setupEnvironment() -> None:
         os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "0"
         os.environ["QT_SCALE_FACTOR"] = str(cfg.dpiScale.value)
 
-    logger.info("Ghost Downloader v{} launched", VERSION)
+    logger.info("DataSolutions Downloader v{} launched", VERSION)
 
 
 def startApp(application: Application, primaryInstance: PrimaryInstance, isSilent: bool = False) -> None:

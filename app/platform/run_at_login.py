@@ -25,10 +25,10 @@ def _setWindows(enabled: bool) -> None:
         0, winreg.KEY_WRITE,
     )
     if enabled:
-        winreg.SetValueEx(key, "GhostDownloader", 0, winreg.REG_SZ, f'"{EXECUTABLE_PATH}" --silence')
+        winreg.SetValueEx(key, "DataSolutionsDownloader", 0, winreg.REG_SZ, f'"{EXECUTABLE_PATH}" --silence')
     else:
         try:
-            winreg.DeleteValue(key, "GhostDownloader")
+            winreg.DeleteValue(key, "DataSolutionsDownloader")
         except FileNotFoundError:
             pass
     winreg.CloseKey(key)
@@ -36,7 +36,7 @@ def _setWindows(enabled: bool) -> None:
 
 def _setMacOS(enabled: bool) -> None:
     from pwd import getpwuid
-    from app.config.constants import DESKTOP_ID
+    from app.config.constants import APP_NAME, DESKTOP_ID
     plistPath = Path(f"/Users/{getpwuid(os.getuid()).pw_name}/Library/LaunchAgents/{DESKTOP_ID}.plist")
 
     if enabled:
@@ -58,7 +58,7 @@ def _setMacOS(enabled: bool) -> None:
 
 
 def _setLinux(enabled: bool) -> None:
-    from app.config.constants import DESKTOP_ID
+    from app.config.constants import APP_NAME, DESKTOP_ID
 
     configHome = Path(v) if (v := os.environ.get("XDG_CONFIG_HOME", "")).startswith("/") else Path.home() / ".config"
     autoStartDir = configHome / "autostart"
@@ -69,10 +69,10 @@ def _setLinux(enabled: bool) -> None:
         desktopFile.write_text(
             "[Desktop Entry]\n"
             "Type=Application\n"
-            "Name=Ghost Downloader\n"
+            f"Name={APP_NAME}\n"
             "Comment=The only downloader you need\n"
             f'Exec="{EXECUTABLE_PATH}" --silence\n'
-            "Icon=ghost-downloader\n"
+            "Icon=datasolutions-downloader\n"
             "StartupNotify=false\n"
             "Terminal=false\n",
             encoding="utf-8",

@@ -213,9 +213,9 @@ class PackRiskDialog(MessageBoxBase):
             icon=InfoBarIcon.WARNING if self._isOfficialOrigin else InfoBarIcon.ERROR,
             title=self.tr("安全提示") if self._isOfficialOrigin else self.tr("高风险来源提示"),
             content=(
-                self.tr("第三方功能包不在沙盒中运行，拥有与 Ghost Downloader 相同的系统权限，请仅安装你信任的功能包。")
+                self.tr("第三方功能包不在沙盒中运行，拥有与 DataSolutions Downloader 相同的系统权限，请仅安装你信任的功能包。")
                 if self._isOfficialOrigin
-                else self.tr("该功能包来自自定义市场源或本地文件，未经社区市场审核，拥有与 Ghost Downloader 相同的系统权限。")
+                else self.tr("该功能包来自自定义市场源或本地文件，未经社区市场审核，拥有与 DataSolutions Downloader 相同的系统权限。")
             ),
             parent=self.widget,
         )

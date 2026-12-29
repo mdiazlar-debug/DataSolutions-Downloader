@@ -33,7 +33,7 @@ on:
       sign_artifact:
         description: 'Sign Artifact'
         required: true
-        default: 'true'
+        default: 'false'
         type: choice
         options:
           - 'true'
@@ -217,11 +217,16 @@ jobs:
           Invoke-WebRequest -Uri "https://aka.ms/vc14/vc_redist.arm64.exe" -OutFile vc_redist.arm64.exe
           Start-Process vc_redist.arm64.exe -ArgumentList "/install", "/quiet", "/norestart" -Wait
 
+      - name: Compile Qt resources and translations
+        run: |
+          uv run --no-sync python -c "import scripts.sync_i18n_res as s; locales = s.findLocales(); s.buildQmFiles(locales); s.buildResources()"
+
       - name: Build with Nuitka
         run: |
           echo "VERSION=${{ needs.prepare.outputs.version }}" >> $env:GITHUB_ENV
           (Get-Content scripts/Ghost-Downloader-3.iss) -replace 'APPLICATION_VERSION', '${{ needs.prepare.outputs.version }}' -replace 'APPLICATION_ARCHITECTURES', '${{ matrix.installer_arch }}' | Set-Content scripts/Ghost-Downloader-3.iss
           uv run --no-sync scripts/deploy.py
+          if (-not (Test-Path "dist/Ghost-Downloader-3.dist/DataSolutions-Downloader.exe")) { throw "Missing DataSolutions-Downloader.exe" }
 
       - name: Build updater
         shell: pwsh
@@ -255,7 +260,7 @@ jobs:
         id: upload-unsigned-artifact
         uses: actions/upload-artifact@v7
         with:
-          name: Ghost-Downloader-v${{ env.VERSION }}-Windows-${{ matrix.architecture }}-Unsigned
+          name: DataSolutions-Downloader-v${{ env.VERSION }}-Windows-${{ matrix.architecture }}-Unsigned
           path: dist/Ghost-Downloader-3-Unsigned.dist
 
       - name: Sign binaries
@@ -264,7 +269,7 @@ jobs:
         with:
           api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
           organization-id: '${{ secrets.SIGNPATH_ORGANIZATION_ID }}'
-          project-slug: 'Ghost-Downloader-3'
+          project-slug: 'DataSolutions-Downloader'
           signing-policy-slug: 'release-signing'
           artifact-configuration-slug: 'binaries'
           github-artifact-id: '${{ steps.upload-unsigned-artifact.outputs.artifact-id }}'
@@ -286,8 +291,8 @@ jobs:
         id: upload-unsigned-installer
         uses: actions/upload-artifact@v7
         with:
-          name: Ghost-Downloader-v${{ env.VERSION }}-Windows-${{ matrix.architecture }}-Installer-Unsigned
-          path: dist/Ghost-Downloader-v${{ env.VERSION }}-Windows-Setup.exe
+          name: DataSolutions-Downloader-v${{ env.VERSION }}-Windows-${{ matrix.architecture }}-Installer-Unsigned
+          path: dist/DataSolutions-Downloader-v${{ env.VERSION }}-Windows-Setup.exe
 
       - name: Sign installer
         if: ${{ github.event.inputs.sign_artifact == 'true' && (github.event.inputs.create_release == 'true' || github.event.inputs.package_installer == 'true') }}
@@ -295,7 +300,7 @@ jobs:
         with:
           api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
           organization-id: '${{ secrets.SIGNPATH_ORGANIZATION_ID }}'
-          project-slug: 'Ghost-Downloader-3'
+          project-slug: 'DataSolutions-Downloader'
           signing-policy-slug: 'release-signing'
           artifact-configuration-slug: 'installer'
           github-artifact-id: '${{ steps.upload-unsigned-installer.outputs.artifact-id }}'
@@ -306,23 +311,23 @@ jobs:
         if: ${{ github.event.inputs.create_release == 'false' && github.event.inputs.package_installer == 'true' }}
         shell: pwsh
         run: |
-          mv dist/Ghost-Downloader-v${{ env.VERSION }}-Windows-Setup.exe dist/Ghost-Downloader-v${{ env.VERSION }}-Windows-${{ matrix.architecture }}-Setup.exe
+          mv dist/DataSolutions-Downloader-v${{ env.VERSION }}-Windows-Setup.exe dist/DataSolutions-Downloader-v${{ env.VERSION }}-Windows-${{ matrix.architecture }}-Setup.exe
 
       - name: Upload Installer
         if: ${{ github.event.inputs.create_release == 'false' && github.event.inputs.package_installer == 'true' }}
         uses: actions/upload-artifact@v7
         with:
-          name: Ghost-Downloader-v${{ env.VERSION }}-Windows-${{ matrix.architecture }}-Setup
-          path: dist/Ghost-Downloader-v${{ env.VERSION }}-Windows-${{ matrix.architecture }}-Setup.exe
+          name: DataSolutions-Downloader-v${{ env.VERSION }}-Windows-${{ matrix.architecture }}-Setup
+          path: dist/DataSolutions-Downloader-v${{ env.VERSION }}-Windows-${{ matrix.architecture }}-Setup.exe
 
       - name: Package release files
         if: ${{ github.event.inputs.create_release == 'true' }}
         shell: pwsh
         run: |
           Push-Location dist/Ghost-Downloader-3.dist
-          7z a -tzip -mx=9 -m0=LZMA "$env:GITHUB_WORKSPACE/Ghost-Downloader-v${{ env.VERSION }}-Windows-${{ matrix.architecture }}.zip" *
+          7z a -tzip -mx=9 -m0=LZMA "$env:GITHUB_WORKSPACE/DataSolutions-Downloader-v${{ env.VERSION }}-Windows-${{ matrix.architecture }}.zip" *
           Pop-Location
-          mv dist/Ghost-Downloader-v${{ env.VERSION }}-Windows-Setup.exe dist/Ghost-Downloader-v${{ env.VERSION }}-Windows-${{ matrix.architecture }}-Setup.exe
+          mv dist/DataSolutions-Downloader-v${{ env.VERSION }}-Windows-Setup.exe dist/DataSolutions-Downloader-v${{ env.VERSION }}-Windows-${{ matrix.architecture }}-Setup.exe
 
       - name: Generate patch
         if: ${{ needs.prepare.outputs.patch_base != '' }}
@@ -332,7 +337,7 @@ jobs:
         run: |
           $baseVer = "${{ needs.prepare.outputs.patch_base }}"
           $baseAssets = gh release view "v$baseVer" --json assets --jq '.assets[].name'
-          if ($baseAssets -notcontains "Ghost-Downloader-v$baseVer-Windows-${{ matrix.architecture }}.zip") {
+          if ($baseAssets -notcontains "DataSolutions-Downloader-v$baseVer-Windows-${{ matrix.architecture }}.zip") {
             Write-Output "v$baseVer has no Windows-${{ matrix.architecture }} package, skipping patch"; exit 0
           }
 
@@ -363,8 +368,8 @@ jobs:
         shell: pwsh
         run: |
           $files = @(
-            "Ghost-Downloader-v${{ env.VERSION }}-Windows-${{ matrix.architecture }}.zip",
-            "dist/Ghost-Downloader-v${{ env.VERSION }}-Windows-${{ matrix.architecture }}-Setup.exe"
+            "DataSolutions-Downloader-v${{ env.VERSION }}-Windows-${{ matrix.architecture }}.zip",
+            "dist/DataSolutions-Downloader-v${{ env.VERSION }}-Windows-${{ matrix.architecture }}-Setup.exe"
           )
           if ($env:PATCH_FILE -and (Test-Path $env:PATCH_FILE)) { $files += $env:PATCH_FILE }
           gh release upload "v${{ env.VERSION }}" @files --clobber
@@ -373,7 +378,7 @@ jobs:
         if: ${{ github.event.inputs.create_release == 'false' }}
         uses: actions/upload-artifact@v7
         with:
-          name: Ghost-Downloader-v${{ env.VERSION }}-Windows-${{ matrix.architecture }}
+          name: DataSolutions-Downloader-v${{ env.VERSION }}-Windows-${{ matrix.architecture }}
           path: |
             dist/Ghost-Downloader-3.dist
 
@@ -700,11 +705,15 @@ jobs:
           PLUGIN_DIR=$(uv run --no-sync python -c "import PySide6, pathlib; print(pathlib.Path(PySide6.__file__).parent / 'Qt/plugins/platforminputcontexts')")
           cp ~/.cache/fcitx5-qt-plugin/libfcitx5platforminputcontextplugin.so "$PLUGIN_DIR/"
 
+      - name: Compile Qt resources and translations
+        run: |
+          uv run --no-sync python -c "import scripts.sync_i18n_res as s; locales = s.findLocales(); s.buildQmFiles(locales); s.buildResources()"
+
       - name: Build with Nuitka
         run: |
           echo "VERSION=${{ needs.prepare.outputs.version }}" >> "$GITHUB_ENV"
           uv run scripts/deploy.py
-          chmod +x "dist/Ghost-Downloader-3.dist/Ghost-Downloader-3.bin"
+          chmod +x "dist/Ghost-Downloader-3.dist/DataSolutions-Downloader.bin"
 
       - name: Bundle and verify Linux Qt runtime
         run: |
@@ -755,11 +764,11 @@ jobs:
       - name: Build .AppImage
         run: |
           DIST_DIR="dist/Ghost-Downloader-3.dist"
-          APPDIR="$RUNNER_TEMP/GhostDownloader.AppDir"
-          PACKAGE_NAME="ghost-downloader"
-          DESKTOP_FILE="com.xychr.ghostdownloader.desktop"
+          APPDIR="$RUNNER_TEMP/DataSolutionsDownloader.AppDir"
+          PACKAGE_NAME="datasolutions-downloader"
+          DESKTOP_FILE="com.datasolutions.downloader.desktop"
           ICON_FILE="$PACKAGE_NAME.png"
-          APPIMAGE_FILE="dist/Ghost-Downloader-v${{ env.VERSION }}-Linux-${{ matrix.architecture }}.AppImage"
+          APPIMAGE_FILE="dist/DataSolutions-Downloader-v${{ env.VERSION }}-Linux-${{ matrix.architecture }}.AppImage"
           APPIMAGETOOL_FILE="appimagetool-${{ matrix.appimage_arch }}.AppImage"
           APPIMAGETOOL_URL="https://github.com/AppImage/appimagetool/releases/latest/download/${APPIMAGETOOL_FILE}"
 
@@ -772,14 +781,14 @@ jobs:
 
           cp -R "$DIST_DIR"/. "$APPDIR/usr/lib/$PACKAGE_NAME/"
 
-          ln -s "../lib/$PACKAGE_NAME/Ghost-Downloader-3.bin" "$APPDIR/usr/bin/$PACKAGE_NAME"
+          ln -s "../lib/$PACKAGE_NAME/DataSolutions-Downloader.bin" "$APPDIR/usr/bin/$PACKAGE_NAME"
           ln -s "usr/bin/$PACKAGE_NAME" "$APPDIR/AppRun"
 
           cat > "$APPDIR/usr/share/applications/$DESKTOP_FILE" <<EOF
           [Desktop Entry]
           Type=Application
-          Name=Ghost Downloader
-          Comment=The only downloader you need
+          Name=DataSolutions Downloader
+          Comment=Multi-threaded download manager based on Ghost Downloader 3
           Exec=$PACKAGE_NAME %U
           Icon=$PACKAGE_NAME
           Terminal=false
@@ -823,11 +832,11 @@ jobs:
           chmod +x "hdiffpatch/${{ matrix.hdiff_arch }}/hdiffz" "hdiffpatch/${{ matrix.hdiff_arch }}/hpatchz"
           cp "hdiffpatch/${{ matrix.hdiff_arch }}/hpatchz" dist/Ghost-Downloader-3.dist/
 
-      - name: Tar the contents of Ghost-Downloader
+      - name: Tar the contents of DataSolutions-Downloader
         if: ${{ github.event.inputs.create_release == 'true' }}
         run: |
           cp app/assets/logo.png dist/Ghost-Downloader-3.dist/logo.png
-          TAR_FILE="Ghost-Downloader-v${{ env.VERSION }}-Linux-${{ matrix.architecture }}.tar.xz"
+          TAR_FILE="DataSolutions-Downloader-v${{ env.VERSION }}-Linux-${{ matrix.architecture }}.tar.xz"
           echo "Creating tar.xz archive of dist/Ghost-Downloader-3.dist..."
           tar -cJf "$TAR_FILE" -C dist/Ghost-Downloader-3.dist .
           echo "Archive created at $TAR_FILE"
@@ -838,7 +847,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           BASE_VER="${{ needs.prepare.outputs.patch_base }}"
-          BASE_TAR="Ghost-Downloader-v${BASE_VER}-Linux-${{ matrix.architecture }}.tar.xz"
+          BASE_TAR="DataSolutions-Downloader-v${BASE_VER}-Linux-${{ matrix.architecture }}.tar.xz"
           if ! gh release view "v$BASE_VER" --json assets --jq '.assets[].name' | grep -Fxq "$BASE_TAR"; then
             echo "v$BASE_VER has no Linux-${{ matrix.architecture }} package, skipping patch"
             exit 0
@@ -858,8 +867,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           FILES=(
-            "Ghost-Downloader-v${{ env.VERSION }}-Linux-${{ matrix.architecture }}.tar.xz"
-            "dist/Ghost-Downloader-v${{ env.VERSION }}-Linux-${{ matrix.architecture }}.AppImage"
+            "DataSolutions-Downloader-v${{ env.VERSION }}-Linux-${{ matrix.architecture }}.tar.xz"
+            "dist/DataSolutions-Downloader-v${{ env.VERSION }}-Linux-${{ matrix.architecture }}.AppImage"
           )
           if [ -n "${PATCH_FILE:-}" ] && [ -f "$PATCH_FILE" ]; then FILES+=("$PATCH_FILE"); fi
           gh release upload "v${{ env.VERSION }}" "${FILES[@]}" --clobber
@@ -868,10 +877,10 @@ jobs:
         if: ${{ github.event.inputs.create_release == 'false' }}
         uses: actions/upload-artifact@v7
         with:
-          name: Ghost-Downloader-v${{ env.VERSION }}-Linux-${{ matrix.architecture }}
+          name: DataSolutions-Downloader-v${{ env.VERSION }}-Linux-${{ matrix.architecture }}
           path: |
             dist/Ghost-Downloader-3.dist
-            dist/Ghost-Downloader-v${{ env.VERSION }}-Linux-${{ matrix.architecture }}.AppImage
+            dist/DataSolutions-Downloader-v${{ env.VERSION }}-Linux-${{ matrix.architecture }}.AppImage
 
   android-libtorrent:
     if: ${{ github.event.inputs.build_target == 'android' || github.event.inputs.build_target == 'all' }}
@@ -1157,7 +1166,7 @@ jobs:
                       patches[p] = {"from": from_ver, "file": f, "sha256": sha256of(path), "size": os.path.getsize(path)}
                       break
 
-              full_name = f"Ghost-Downloader-v{version}-{suffix_name}"
+              full_name = f"DataSolutions-Downloader-v{version}-{suffix_name}"
               full_path = os.path.join(assets_dir, full_name)
               if os.path.isfile(full_path):
                   full[p] = {"file": full_name, "sha256": sha256of(full_path), "size": os.path.getsize(full_path)}
@@ -1182,103 +1191,4 @@ jobs:
           git diff --staged --quiet || git commit -m "chore: update versions.json for v${VERSION} [skip ci]"
           git pull --rebase
           git push
-
-      - name: Push to CNB
-        continue-on-error: true
-        env:
-          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
-          VERSION: ${{ needs.prepare.outputs.version }}
-        run: |
-          if [ -z "$CNB_TOKEN" ]; then echo "No CNB_TOKEN, skipping"; exit 0; fi
-          git fetch origin tag "v${VERSION}"
-          REMOTE="https://cnb:${CNB_TOKEN}@cnb.cool/XiaoYouChR/Ghost-Downloader-3"
-          git push "$REMOTE" main 2>&1 | sed "s/${CNB_TOKEN}/****/g" || true
-
-      - name: Route GitCode to HK server
-        run: |
-          sudo tee -a /etc/hosts >/dev/null <<'HOSTS'
-          159.138.147.37 gitcode.com
-          159.138.147.37 api.gitcode.com
-          159.138.147.37 file.gitcode.com
-          159.138.147.37 api.atomgit.com
-          159.138.147.37 file.atomgit.com
-          HOSTS
-
-      - name: Push to GitCode
-        continue-on-error: true
-        env:
-          GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
-          VERSION: ${{ needs.prepare.outputs.version }}
-        run: |
-          if [ -z "$GITCODE_TOKEN" ]; then echo "No GITCODE_TOKEN, skipping"; exit 0; fi
-          git fetch origin tag "v${VERSION}"
-          REMOTE="https://XiaoYouChR:${GITCODE_TOKEN}@gitcode.com/XiaoYouChR/Ghost-Downloader-3.git"
-          git push "$REMOTE" main "v${VERSION}" 2>&1 | sed "s/${GITCODE_TOKEN}/****/g" || true
-
-      - name: Mirror release to GitCode
-        continue-on-error: true
-        env:
-          GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
-          VERSION: ${{ needs.prepare.outputs.version }}
-        run: |
-          if [ -z "$GITCODE_TOKEN" ]; then echo "No GITCODE_TOKEN, skipping mirror"; exit 0; fi
-
-          API="https://api.gitcode.com/api/v5"
-          REPO="XiaoYouChR/Ghost-Downloader-3"
-          TAG="v${VERSION}"
-          AUTH="access_token=${GITCODE_TOKEN}"
-
-          curl -fsS -X POST "${API}/repos/${REPO}/releases?${AUTH}" \
-            -H "Content-Type: application/json" \
-            -d "{\"tag_name\":\"${TAG}\",\"name\":\"${TAG}\",\"body\":\"${TAG}\"}" \
-            -o /dev/null || echo "Release already exists"
-
-          curl -fsS -X PATCH "${API}/repos/${REPO}/releases/${TAG}?${AUTH}" \
-            -H "Content-Type: application/json" \
-            -d '{"release_status":"latest"}' \
-            -o /dev/null || true
-
-          upload_file() {
-            local file="$1"
-            local name=$(basename "$file")
-            echo "uploading: $name"
-
-            local upload_info
-            upload_info=$(curl -fsS "${API}/repos/${REPO}/releases/${TAG}/upload_url?${AUTH}&file_name=${name}")
-            local url=$(echo "$upload_info" | jq -r '.url')
-            local content_type=$(echo "$upload_info" | jq -r '.headers["Content-Type"]')
-            local meta_project=$(echo "$upload_info" | jq -r '.headers["x-obs-meta-project-id"]')
-            local obs_acl=$(echo "$upload_info" | jq -r '.headers["x-obs-acl"]')
-            local obs_callback=$(echo "$upload_info" | jq -r '.headers["x-obs-callback"]')
-
-            curl -fsS -X PUT "$url" \
-              -H "Content-Type: ${content_type}" \
-              -H "x-obs-meta-project-id: ${meta_project}" \
-              -H "x-obs-acl: ${obs_acl}" \
-              -H "x-obs-callback: ${obs_callback}" \
-              --data-binary "@${file}" \
-              -o /dev/null \
-              -w "uploaded: ${name}  http=%{http_code}  bytes=%{size_upload}  time=%{time_total}s\n"
-          }
-
-          # GitCode 并发上传偶尔返回 502
-          upload_with_retry() {
-            for attempt in 1 2 3; do
-              upload_file "$1" && return 0
-              sleep 5
-            done
-            echo "$1" >> failed.txt
-          }
-
-          rm -f failed.txt
-          for f in assets/patch-*.hdiff assets/Ghost-Downloader-v${VERSION}-*; do
-            [ -f "$f" ] && upload_with_retry "$f" &
-          done
-          wait
-
-          if [ -f failed.txt ]; then
-            echo "Failed to upload:"
-            cat failed.txt
-            exit 1
-          fi
 

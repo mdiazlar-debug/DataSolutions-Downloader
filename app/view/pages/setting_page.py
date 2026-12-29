@@ -19,8 +19,8 @@ from app.i18n import toLanguageText, toLocalizedError
 from app.models.task import toTaskError
 from app.services.port_listener import ListenStatus
 from app.config.constants import (
-    AUTHOR, AUTHOR_URL, CHROME_WEBSTORE_URL, EDGE_ADDONS_URL,
-    FEEDBACK_URL, FIREFOX_ADDONS_URL, VERSION, YEAR,
+    APP_NAME, AUTHOR, CHROME_WEBSTORE_URL, EDGE_ADDONS_URL,
+    FEEDBACK_URL, FIREFOX_ADDONS_URL, REPO_URL, UPSTREAM_REPO_URL, VERSION, YEAR,
 )
 from app.view.components.category_settings import CategoryRulesCard
 from app.view.components.setting_card_group import (
@@ -400,12 +400,6 @@ class SettingPage(QWidget):
                                   self.tr("关闭后可重新启动程序再次打开主窗口"),
                                   cfg.shouldShowTrayIcon),
             )
-        self.showMarketInNavCard = SwitchSettingCard(
-            FluentIcon.APPLICATION, self.tr("在侧边栏显示功能市场"),
-            self.tr("关闭后仍可在 关于 -> 功能包 中打开"),
-            cfg.showMarketInNav,
-        )
-        personalCards.append(self.showMarketInNavCard)
         personalCards.append(
             ComboBoxSettingCard(cfg.language, FluentIcon.LANGUAGE, self.tr("语言"),
                                 self.tr("设置界面的首选语言"),
@@ -418,7 +412,7 @@ class SettingPage(QWidget):
         self.softwareGroup = CollapsibleSettingCardGroup(self.tr("应用"), "software", self.container)
         self.autoRunCard = SwitchSettingCard(
             FluentIcon.VPN, self.tr("开机启动"),
-            self.tr("在系统启动时静默运行 Ghost Downloader"),
+            self.tr("在系统启动时静默运行 DataSolutions Downloader"),
             cfg.shouldRunAtLogin,
         )
         from app.config.paths import APP_DATA_DIR, isPortable
@@ -490,7 +484,7 @@ class SettingPage(QWidget):
         self.feedbackCard = PrimaryPushSettingCard(
             self.tr("提供反馈"), FluentIcon.FEEDBACK,
             self.tr("提供反馈"),
-            self.tr("通过提供反馈来帮助我们改进 Ghost Downloader，也可查看日志排查问题"),
+            self.tr("通过提供反馈来帮助我们改进 DataSolutions Downloader，也可查看日志排查问题"),
         )
         self.openLogButton = PushButton(self.tr("查看日志"), self.feedbackCard)
         addCardWidget(self.feedbackCard, self.openLogButton, spacing=8)
@@ -501,7 +495,7 @@ class SettingPage(QWidget):
         )
         self.aboutCard = PrimaryPushSettingCard(
             self.tr("检查更新"), FluentIcon.INFO, self.tr("关于"),
-            f"© Copyright {YEAR}, {AUTHOR}. Version {VERSION}",
+            f"© {YEAR} {AUTHOR} · {APP_NAME} v{VERSION} (GPL-3.0)",
         )
 
         self.aboutGroup.addSettingCards([
@@ -509,10 +503,18 @@ class SettingPage(QWidget):
                               self.tr("新版本将更稳定，并具有更多功能"),
                               cfg.shouldCheckUpdateAtStartup),
             self.aboutCard,
+            HyperlinkCard(
+                REPO_URL, "DataSolutions-Downloader", FluentIcon.GITHUB,
+                APP_NAME,
+                "Basado en Ghost Downloader 3 de XiaoYouChR, adaptado por DataSolutions (GPL-3.0)",
+            ),
+            HyperlinkCard(
+                UPSTREAM_REPO_URL, "Ghost-Downloader-3", FluentIcon.LINK,
+                "Ghost Downloader 3 (Proyecto original)",
+                "Proyecto original de XiaoYouChR bajo licencia GPL-3.0",
+            ),
             self.packInfoCard,
             self.feedbackCard,
-            HyperlinkCard(AUTHOR_URL, self.tr("打开作者的个人空间"), FluentIcon.PROJECTOR,
-                          self.tr("了解作者"), self.tr("发现更多 {} 的作品").format(AUTHOR)),
         ])
         self.addSettingGroup(self.aboutGroup)
 

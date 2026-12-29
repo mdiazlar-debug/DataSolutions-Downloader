@@ -11,7 +11,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from app.config.constants import VERSION, BUILD_VERSION, YEAR, AUTHOR, DESKTOP_ID
+from app.config.constants import APP_NAME, VERSION, BUILD_VERSION, YEAR, AUTHOR, DESKTOP_ID
 
 MACOS_DOCUMENT_TYPES = [
     {"name": "种子文件", "extensions": ["torrent"], "icon": "torrent"},
@@ -211,13 +211,14 @@ def buildArgs() -> list[str]:
             '--msvc=latest',
             '--windows-icon-from-ico=app/assets/logo.ico',
             '--include-data-dir=app/assets/file_icons=app/assets/file_icons',
-            '--company-name=XiaoYouChR',
-            '--product-name="Ghost Downloader"',
+            f'--company-name="{AUTHOR}"',
+            f'--product-name="{APP_NAME}"',
             f'--file-version={BUILD_VERSION}',
             f'--product-version={BUILD_VERSION}',
-            '--file-description="Ghost Downloader"',
-            f'--copyright="Copyright(C) {YEAR} {AUTHOR}"',
+            f'--file-description="{APP_NAME}"',
+            f'--copyright="Copyright(C) {YEAR} {AUTHOR} (based on Ghost Downloader 3 by XiaoYouChR)"',
             '--output-dir=dist',
+            '--output-filename=DataSolutions-Downloader.exe',
             'Ghost-Downloader-3.py',
         ]
 
@@ -253,6 +254,7 @@ def buildArgs() -> list[str]:
         '--assume-yes-for-downloads',
         '--linux-icon=app/assets/logo.png',
         '--output-dir=dist',
+        '--output-filename=DataSolutions-Downloader.bin',
         'Ghost-Downloader-3.py',
     ]
 

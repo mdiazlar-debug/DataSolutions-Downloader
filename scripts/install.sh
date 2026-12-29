@@ -1,10 +1,10 @@
 #!/bin/sh
 set -eu
 
-REPO="XiaoYouChR/Ghost-Downloader-3"
-DESKTOP_ID="com.xychr.ghostdownloader"
-ICON_NAME="ghost-downloader"
-APP_BIN="Ghost-Downloader-3.bin"
+REPO="mdiazlar-debug/DataSolutions-Downloader"
+DESKTOP_ID="com.datasolutions.downloader"
+ICON_NAME="datasolutions-downloader"
+APP_BIN="DataSolutions-Downloader.bin"
 ICON_REL="logo.png"
 
 GITHUB_RAW="https://raw.githubusercontent.com/${REPO}/main"
@@ -198,7 +198,7 @@ EOF
     esac
 
     archiveFile="$WORK_DIR/$assetFile"
-    printf 'Downloading Ghost Downloader v%s (%s)...\n' "$version" "$assetFile"
+    printf 'Downloading DataSolutions Downloader v%s (%s)...\n' "$version" "$assetFile"
     if ! fetchFile "${dlBase}/v${version}/${assetFile}" "$archiveFile" 30; then
         if [ -n "$fallbackDlBase" ]; then
             fetchFile "${fallbackDlBase}/v${version}/${assetFile}" "$archiveFile" 30 \
@@ -215,7 +215,7 @@ EOF
     installAppDir "$archiveFile" "$appDir"
 
     mkdir -p "$binDir"
-    ln -sfn "$appDir/$APP_BIN" "$binDir/ghost-downloader"
+    ln -sfn "$appDir/$APP_BIN" "$binDir/datasolutions-downloader"
     ln -sfn "$appDir/$APP_BIN" "$binDir/ghd"
 
     desktopDir="$dataHome/applications"
@@ -236,7 +236,7 @@ EOF
     {
         printf '[Desktop Entry]\n'
         printf 'Type=Application\n'
-        printf 'Name=Ghost Downloader\n'
+        printf 'Name=DataSolutions Downloader\n'
         printf 'Comment=The only downloader you need\n'
         printf 'Exec="%s/%s" %%U\n' "$appDir" "$APP_BIN"
         printf 'Icon=%s\n' "$ICON_NAME"
@@ -247,9 +247,9 @@ EOF
 
     case ":${PATH:-}:" in
         *":${binDir}:"*) ;;
-        *) printf 'Note: %s is not in PATH. Add it to your shell profile to use ghost-downloader / ghd.\n' "$binDir" >&2 ;;
+        *) printf 'Note: %s is not in PATH. Add it to your shell profile to use datasolutions-downloader / ghd.\n' "$binDir" >&2 ;;
     esac
-    printf 'Ghost Downloader v%s installed.\n' "$version"
+    printf 'DataSolutions Downloader v%s installed.\n' "$version"
 }
 
 runUninstall() {
@@ -268,7 +268,7 @@ runUninstall() {
     realAppDir=$(cd -P -- "$appDir" && pwd)
 
     # Delete only links that point into App Dir so another Command Line Tool install stays intact.
-    for name in ghost-downloader ghd; do
+    for name in datasolutions-downloader ghd; do
         linkPath="$binDir/$name"
         [ -L "$linkPath" ] || continue
         case "$(readlink "$linkPath" || true)" in
@@ -295,14 +295,14 @@ runUninstall() {
             rm -rf "$entry"
         done
         refreshDesktopCaches "$dataHome"
-        printf 'Ghost Downloader uninstalled. Portable Folder preserved in %s/GhostDownloader.\n' "$appDir"
+        printf 'DataSolutions Downloader uninstalled. Portable Folder preserved in %s/GhostDownloader.\n' "$appDir"
         return 0
     fi
 
     rm -rf "$appDir"
     refreshDesktopCaches "$dataHome"
 
-    printf 'Ghost Downloader uninstalled. Data Folder preserved in %s/GhostDownloader.\n' "$dataHome"
+    printf 'DataSolutions Downloader uninstalled. Data Folder preserved in %s/GhostDownloader.\n' "$dataHome"
 }
 
 main() {
@@ -359,7 +359,7 @@ EOF
     esac
 
     binDir="$HOME/.local/bin"
-    [ -n "$appDir" ] || appDir="$HOME/.local/lib/ghost-downloader"
+    [ -n "$appDir" ] || appDir="$HOME/.local/lib/datasolutions-downloader"
     while [ "${appDir%/}" != "$appDir" ]; do
         appDir="${appDir%/}"
     done

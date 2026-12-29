@@ -30,6 +30,7 @@ from qfluentwidgets import (
 )
 
 from app.config.cfg import cfg
+from app.config.constants import APP_NAME
 from app.i18n import toLocalizedError
 from app.models.market import MarketPack, OFFICIAL_REGISTRY_ID, PackAction, PackTransfer, toRepoUrls
 from app.models.pack import PackManifest
@@ -1320,7 +1321,7 @@ class PackDetailView(QWidget):
             (QCoreApplication.translate("PackPage", "版本"), f"v{version}" if version else QCoreApplication.translate("PackPage", "未知"), False, None, "", None),
         ]
         if minVer:
-            rows.append((QCoreApplication.translate("PackPage", "兼容版本"), f"Ghost Downloader >= {minVer}", False, None, "", None))
+            rows.append((QCoreApplication.translate("PackPage", "兼容版本"), f"{APP_NAME} >= {minVer}", False, None, "", None))
         rows.append((QCoreApplication.translate("PackPage", "来源"), originLabel or QCoreApplication.translate("PackPage", "未知"), False, None, "", None))
         if self._manifest is not None:
             folder = self._manifest.folder

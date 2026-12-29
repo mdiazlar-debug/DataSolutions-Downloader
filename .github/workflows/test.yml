@@ -5,7 +5,7 @@ on:
   workflow_call:
     secrets:
       EXTENSION_REPO_TOKEN:
-        required: true
+        required: false
 
 permissions:
   contents: read
@@ -90,8 +90,11 @@ jobs:
   extension:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      HAS_EXTENSION_TOKEN: ${{ secrets.EXTENSION_REPO_TOKEN != '' && 'true' || 'false' }}
     steps:
       - name: Checkout Extension
+        if: ${{ env.HAS_EXTENSION_TOKEN == 'true' }}
         uses: actions/checkout@v7
         with:
           repository: XiaoYouChR/Ghost-Downloader-for-Browser
@@ -99,14 +102,17 @@ jobs:
           persist-credentials: false
 
       - uses: actions/setup-node@v7
+        if: ${{ env.HAS_EXTENSION_TOKEN == 'true' }}
         with:
           node-version: "22"
           cache: npm
 
       - name: Install dependencies
+        if: ${{ env.HAS_EXTENSION_TOKEN == 'true' }}
         run: npm ci
 
       - name: Typecheck, test, and build
+        if: ${{ env.HAS_EXTENSION_TOKEN == 'true' }}
         run: |
           npm run typecheck
           npm test

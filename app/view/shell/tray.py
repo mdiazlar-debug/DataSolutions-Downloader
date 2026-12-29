@@ -11,6 +11,7 @@ from qfluentwidgets import (
     getIconColor, isDarkTheme,
 )
 
+from app.config.constants import APP_NAME
 from app.format import toReadableSize
 
 
@@ -169,7 +170,7 @@ else:
 
 
 class SystemTrayIcon(QSystemTrayIcon):
-    NAME = "Ghost Downloader"
+    NAME = APP_NAME
 
     def __init__(self, taskService, speedMeter, show, icon: QIcon, parent=None):
         super().__init__(icon, parent)

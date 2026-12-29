@@ -265,9 +265,8 @@ class ProxySettingCard(CollapsibleSettingCard):
         isValid = cfg.recentCustomProxy.validator.validate(url)
         if self.autoRadio.isChecked():
             detected = loadSystemProxies()
-            self.choiceLabel.setText(
-                f"{self.autoRadio.text()}: {', '.join(detected) or self.tr('未检测到代理')}"
-            )
+            noProxy = self.tr("未检测到代理")
+            self.choiceLabel.setText(f"{self.autoRadio.text()}: {', '.join(detected) or noProxy}")
             activeSchemes = {urlsplit(u).scheme for u in detected}
         elif self.offRadio.isChecked():
             self.choiceLabel.setText(self.offRadio.text())
@@ -381,7 +380,7 @@ class AssociationCard(CollapsibleSettingCard):
         super().__init__(
             FluentIcon.LINK,
             self.tr("文件与协议关联"),
-            self.tr("选择交给 Ghost Downloader 打开的本地文件类型与链接协议"),
+            self.tr("选择交给 DataSolutions Downloader 打开的本地文件类型与链接协议"),
             parent=parent,
         )
         self._packs = packs

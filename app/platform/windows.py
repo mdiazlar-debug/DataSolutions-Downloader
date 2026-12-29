@@ -65,6 +65,7 @@ if sys.platform == "win32":
     from PySide6.QtCore import QAbstractNativeEventFilter, QCoreApplication
     from loguru import logger
 
+    from app.config.constants import APP_NAME
     from app.signal import Signal
 
     if TYPE_CHECKING:
@@ -85,7 +86,7 @@ if sys.platform == "win32":
 
             self._reason = reason[:255]
             self._window = QWindow()
-            self._window.setTitle("Ghost Downloader")
+            self._window.setTitle(APP_NAME)
             self._window.setIcon(icon)
             self._window.create()
             self._hwnd = int(self._window.winId())

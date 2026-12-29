@@ -219,7 +219,7 @@ async def test_validate_zip_accepts_valid_and_rejects_unsafe(buildMarket, tmp_pa
         ("slip_pack", {"extraFiles": {"../evil.py": b"bad"}}, "不安全路径"),
         ("link_pack", {"symlink": ("evil_link", "/etc/passwd")}, "符号链接"),
         ("official_base", {}, "官方功能包冲突"),
-        ("future_pack", {"gdMinVersion": "999.0.0"}, "Ghost Downloader"),
+        ("future_pack", {"gdMinVersion": "999.0.0"}, "DataSolutions Downloader"),
         ("missing_dep", {"dependencies": ["nonexistent_pack"]}, "缺少依赖"),
     ]
     for packId, kwargs, expectedError in cases:
