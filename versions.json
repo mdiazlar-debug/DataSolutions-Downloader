@@ -2,7 +2,28 @@
   "app": {
     "version": "1.0.0",
     "patches": {},
-    "full": {}
+    "full": {
+      "Windows-x86_64": {
+        "file": "DataSolutions-Downloader-v1.0.0-Windows-x86_64.zip",
+        "sha256": "d3fd51878d794396fbb5c4ed54ddb3e33ef4823f573532f139ffe738f867babf",
+        "size": 40466143
+      },
+      "Windows-arm64": {
+        "file": "DataSolutions-Downloader-v1.0.0-Windows-arm64.zip",
+        "sha256": "be3c93cfe8031234b49eec114276b438c8c1ecf1ca749f78a9b9456ca14fa982",
+        "size": 34819160
+      },
+      "Linux-x86_64": {
+        "file": "DataSolutions-Downloader-v1.0.0-Linux-x86_64.tar.xz",
+        "sha256": "b153ac686617109e3b6a552b9ad292227c2967ac9ef28f5a366215b3943a2979",
+        "size": 62126904
+      },
+      "Linux-arm64": {
+        "file": "DataSolutions-Downloader-v1.0.0-Linux-arm64.tar.xz",
+        "sha256": "81429f696c911baff04f5a68e2aa8a8cb465bb2ad7df06950cc420f16a1af73d",
+        "size": 57162864
+      }
+    }
   },
   "packs": {
     "bili_pack": {
